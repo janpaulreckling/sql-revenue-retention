@@ -1,0 +1,7 @@
+churn_year,churn_type,churned_customers,mrr_lost,arr_lost
+2023,Involuntary,26,1718.9,20626.8
+2023,Voluntary,134,10013.25,120159.0
+2024,Involuntary,131,11474.3,137691.6
+2024,Voluntary,316,23109.35,277312.2
+2025,Involuntary,229,21298.2,255578.4
+2025,Voluntary,515,41623.1,499477.2

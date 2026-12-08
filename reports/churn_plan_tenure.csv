@@ -1,0 +1,13 @@
+plan_tier,tenure_bucket,customer_months,voluntary_churned,involuntary_churned,voluntary_rate_pct,involuntary_rate_pct,total_rate_pct
+Basic,1) M0-M3,4464,305,56,6.83,1.25,8.09
+Basic,2) M4-M6,2090,84,41,4.02,1.96,5.98
+Basic,3) M7-M12,2599,96,54,3.69,2.08,5.77
+Basic,4) M13+,2135,57,38,2.67,1.78,4.45
+Business,1) M0-M3,2157,43,11,1.99,0.51,2.5
+Business,2) M4-M6,1390,19,11,1.37,0.79,2.16
+Business,3) M7-M12,2203,29,14,1.32,0.64,1.95
+Business,4) M13+,3421,23,25,0.67,0.73,1.4
+Pro,1) M0-M3,3717,148,28,3.98,0.75,4.74
+Pro,2) M4-M6,2103,52,29,2.47,1.38,3.85
+Pro,3) M7-M12,2889,55,41,1.9,1.42,3.32
+Pro,4) M13+,3196,54,38,1.69,1.19,2.88

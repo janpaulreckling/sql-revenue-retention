@@ -1,0 +1,18 @@
+check_name,expected,actual,status
+logo retention within 0-100%,0.0,0.0,PASS
+M0 logo retention = 100% for every cohort,0.0,0.0,PASS
+GRR within 0-100% and <= NRR,0.0,0.0,PASS
+trailing-12m GRR within 0-100% and <= NRR,0.0,0.0,PASS
+churn rates within 0-100%,0.0,0.0,PASS
+no duplicate customer-month rows in spine,0.0,0.0,PASS
+cohort sizes sum to customers on spine,2999.0,2999.0,PASS
+churned + active customers = total customers,2999.0,2999.0,PASS
+churn by plan table = churn events,1351.0,1351.0,PASS
+churn by tenure table = churn events,1351.0,1351.0,PASS
+churn trend table = churn events,1351.0,1351.0,PASS
+revenue reconciliation: list = collected + failed + gap + discounts (abs diff $),0.0,0.0,PASS
+leakage by year = leakage monthly (abs diff $),0.0,0.0,PASS
+invoice math: list - discount = billed (rows off),0.0,0.0,PASS
+staged invoice discounts = spine discounts on invoiced months (abs diff $),0.0,0.0,PASS
+raw invoices = staged + audit exclusions (dupes + orphans + post-cancel),31946.0,31946.0,PASS
+no zero-division / NULL KPIs in cohort matrix,0.0,0.0,PASS

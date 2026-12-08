@@ -1,0 +1,7 @@
+plan_tier,churn_type,churned_customers,mrr_lost,share_of_plan_churn_pct,customer_months,monthly_churn_rate_pct
+Basic,Involuntary,189,5291.05,25.9,11288,1.67
+Basic,Voluntary,542,15104.65,74.1,11288,4.8
+Business,Involuntary,61,16325.4,34.9,9171,0.67
+Business,Voluntary,114,30856.8,65.1,9171,1.24
+Pro,Involuntary,136,12874.95,30.6,11905,1.14
+Pro,Voluntary,309,28784.25,69.4,11905,2.6

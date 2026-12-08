@@ -1,0 +1,21 @@
+# Secrets / local config
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# DuckDB / scratch
+*.duckdb
+*.duckdb.wal
+*.db
+*.wal
+build/
+tmp/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

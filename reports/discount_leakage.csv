@@ -1,0 +1,16 @@
+plan_tier,acquisition_channel,customers_over_cap,months_over_cap,avg_discount_pct_over_cap,unapproved_discount_total,excess_over_cap_total,excess_pct_of_list
+Business,outbound_sales,68,838,36.8,92151.8,42039.4,4.87
+Pro,outbound_sales,59,508,38.1,19166.4,9108.0,4.82
+Business,organic,15,159,35.3,16758.95,7250.75,1.14
+Business,referral,9,102,40.2,12259.0,6159.4,1.64
+Business,paid_search,11,97,38.7,11227.45,5426.85,1.21
+Pro,referral,19,195,40.6,7830.9,3969.9,2.06
+Business,paid_social,8,103,32.8,10091.25,3931.85,0.99
+Pro,paid_social,31,219,35.5,7702.2,3366.0,1.62
+Pro,paid_search,17,144,39.1,5573.7,2722.5,1.29
+Pro,organic,22,191,33.0,6232.05,2450.25,0.66
+Basic,paid_social,24,177,35.1,1803.8,777.2,1.11
+Basic,paid_search,13,146,32.4,1370.25,523.45,0.7
+Basic,organic,9,123,32.0,1141.15,427.75,0.43
+Basic,referral,8,66,34.7,664.1,281.3,0.47
+Basic,outbound_sales,17,57,35.4,584.35,253.75,1.16

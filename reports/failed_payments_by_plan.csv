@@ -1,0 +1,4 @@
+plan_tier,invoices,first_attempt_failures,recovered_on_retry,unrecovered_failures,first_attempt_failure_pct,retry_recovery_pct,unrecovered_amount,involuntary_churners,involuntary_arr_lost
+Basic,11147,1274,576,698,11.43,45.21,19447.4,189,63492.6
+Business,9031,424,194,230,4.69,45.75,63103.95,61,195904.8
+Pro,11742,946,445,501,8.06,47.04,47010.15,136,154499.4

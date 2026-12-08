@@ -1,0 +1,9 @@
+tenure_bucket,churn_type,churned_customers,mrr_lost,customer_months,monthly_churn_rate_pct
+1) M0-M3,Involuntary,95,6954.2,10338,0.92
+1) M0-M3,Voluntary,496,33534.7,10338,4.8
+2) M4-M6,Involuntary,81,6765.2,5583,1.45
+2) M4-M6,Voluntary,155,12374.75,5583,2.78
+3) M7-M12,Involuntary,109,9190.5,7691,1.42
+3) M7-M12,Voluntary,180,15512.9,7691,2.34
+4) M13+,Involuntary,101,11581.5,8752,1.15
+4) M13+,Voluntary,134,13323.35,8752,1.53

@@ -1,0 +1,7 @@
+acquisition_channel,customers,customer_months,voluntary_churned,involuntary_churned,mrr_lost,voluntary_rate_pct,involuntary_rate_pct
+paid_social,757,5841,290,83,26039.8,4.96,1.42
+paid_search,575,6217,199,69,19678.95,3.2,1.11
+unknown,10,184,5,0,355.0,2.72,0.0
+organic,743,9298,230,109,26339.4,2.47,1.17
+outbound_sales,483,5554,129,72,25109.55,2.32,1.3
+referral,431,5270,112,53,11714.4,2.13,1.01
