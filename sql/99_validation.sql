@@ -28,6 +28,8 @@ WITH checks AS (
            (SELECT COUNT(*) FROM int_churn_events), (SELECT SUM(churned_customers) FROM rpt_churn_by_tenure)
     UNION ALL SELECT 'churn trend table = churn events',
            (SELECT COUNT(*) FROM int_churn_events), (SELECT SUM(voluntary_churned + involuntary_churned) FROM rpt_churn_monthly_trend)
+    UNION ALL SELECT 'churn trend by plan = churn events',
+           (SELECT COUNT(*) FROM int_churn_events), (SELECT SUM(voluntary_churned + involuntary_churned) FROM rpt_churn_trend_by_plan)
     UNION ALL SELECT 'revenue reconciliation: list = collected + failed + gap + discounts (abs diff $)', 0,
            (SELECT ABS(SUM(list_revenue) - SUM(cash_collected_gross + failed_payment_loss + billing_gap_loss + total_discounts)) FROM rpt_leakage_monthly)
     UNION ALL SELECT 'leakage by year = leakage monthly (abs diff $)', 0,

@@ -1,0 +1,28 @@
+{
+  "_note": "Single source of truth for recommendation sizing. These are analyst ASSUMPTIONS (conservative planning values), not sourced industry benchmarks - validate against your own data before acting. Edit here, then run: python run_pipeline.py",
+  "dunning_invol_save_rate": {
+    "value": 0.275,
+    "label": "Involuntary churn prevented by smart dunning (retries, card updater)",
+    "basis": "Analyst assumption: conservative planning range of 25-30% (set by the Product Owner)"
+  },
+  "dunning_failed_recover_rate": {
+    "value": 0.35,
+    "label": "Unrecovered failed invoices recovered",
+    "basis": "Analyst assumption: set below the ~45% first-pass retry recovery observed in this synthetic data"
+  },
+  "discount_enforce_rate": {
+    "value": 0.5,
+    "label": "Off-policy discount excess recaptured by approval gate",
+    "basis": "Analyst assumption: 50% reduction in unapproved overrides (set by the Product Owner)"
+  },
+  "billing_gap_recover_rate": {
+    "value": 0.8,
+    "label": "Un-invoiced MRR recovered via reconciliation + back-billing",
+    "basis": "Analyst assumption: conservative, since some gaps are not back-billable"
+  },
+  "onboarding_cut": {
+    "value": 0.1,
+    "label": "Early-tenure voluntary churn cut for paid-social signups",
+    "basis": "Analyst assumption: conservative onboarding-program lift"
+  }
+}

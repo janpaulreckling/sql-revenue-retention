@@ -151,3 +151,23 @@ SELECT month, active_customers, active_mrr, voluntary_churned, involuntary_churn
        ROUND(AVG(churn_rate_raw) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS churn_rate_3m_avg_pct
 FROM joined
 ORDER BY month;
+
+-- 6) Quarterly churn rate by plan tier, voluntary vs. involuntary (feeds the churn trend chart)
+CREATE OR REPLACE TABLE rpt_churn_trend_by_plan AS
+WITH exposure AS (
+    SELECT DATE_TRUNC('quarter', month)::DATE AS quarter, plan_tier, COUNT(*) AS customer_months
+    FROM int_exposure GROUP BY 1, 2
+),
+events AS (
+    SELECT DATE_TRUNC('quarter', last_active_month)::DATE AS quarter, plan_tier,
+           COUNT(*) FILTER (WHERE churn_type = 'Voluntary')   AS voluntary_churned,
+           COUNT(*) FILTER (WHERE churn_type = 'Involuntary') AS involuntary_churned
+    FROM int_churn_events GROUP BY 1, 2
+)
+SELECT x.quarter, x.plan_tier, x.customer_months,
+       COALESCE(e.voluntary_churned, 0)   AS voluntary_churned,
+       COALESCE(e.involuntary_churned, 0) AS involuntary_churned,
+       ROUND(100.0 * COALESCE(e.voluntary_churned, 0)   / NULLIF(x.customer_months, 0), 2) AS voluntary_rate_pct,
+       ROUND(100.0 * COALESCE(e.involuntary_churned, 0) / NULLIF(x.customer_months, 0), 2) AS involuntary_rate_pct
+FROM exposure x LEFT JOIN events e USING (quarter, plan_tier)
+ORDER BY x.quarter, x.plan_tier;

@@ -30,7 +30,7 @@ def main() -> int:
         print("Generated data:", generate(data_dir))
 
     report_dir.mkdir(exist_ok=True)
-    for old in list(report_dir.glob("*.csv")) + list(report_dir.glob("*.md")):
+    for old in list(report_dir.glob("*.csv")) + list(report_dir.glob("*.md")) + list((report_dir / "charts").glob("*.png")):
         old.unlink()                                 # never leave stale reports behind after a failed run
     con = duckdb.connect(":memory:")
     import os
@@ -59,6 +59,9 @@ def main() -> int:
         con.execute(f"COPY {tbl} TO '{report_dir / (tbl[4:] + '.csv')}' (HEADER, DELIMITER ',')")
         print(f"  reports/{tbl[4:] + '.csv':<34} {n:>6} rows")
 
+    from build_charts import build as build_charts
+    for c in build_charts(con, report_dir / "charts"):
+        print(f"  reports/charts/{c.name}")
     from build_report import build
     build(con, report_dir / "executive_summary.md")
     print("  reports/executive_summary.md")

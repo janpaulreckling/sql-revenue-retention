@@ -10,6 +10,7 @@ churned + active customers = total customers,2999.0,2999.0,PASS
 churn by plan table = churn events,1351.0,1351.0,PASS
 churn by tenure table = churn events,1351.0,1351.0,PASS
 churn trend table = churn events,1351.0,1351.0,PASS
+churn trend by plan = churn events,1351.0,1351.0,PASS
 revenue reconciliation: list = collected + failed + gap + discounts (abs diff $),0.0,0.0,PASS
 leakage by year = leakage monthly (abs diff $),0.0,0.0,PASS
 invoice math: list - discount = billed (rows off),0.0,0.0,PASS
