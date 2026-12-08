@@ -4,11 +4,12 @@ check_id,table_name,check_name,severity,issue_rows,total_rows,issue_pct,status,t
 3,customers,null_acquisition_channel,Low,10,3002,0.333,ISSUE,"Kept; bucketed as ""unknown"""
 4,customers,null_country,Low,15,3002,0.5,ISSUE,"Kept; bucketed as ""unknown"" in segment cuts"
 5,invoices,amount_math_mismatch,Medium,0,31946,0.0,PASS,None expected (list - discount = billed)
-6,invoices,billed_after_cancellation,High,6,31946,0.019,ISSUE,Excluded from revenue; refund/compliance risk to review
-7,invoices,duplicate_invoice_id,High,12,31946,0.038,ISSUE,De-duplicated (ROW_NUMBER) - would double-count revenue otherwise
-8,invoices,null_or_negative_amount,High,0,31946,0.0,PASS,None expected
-9,invoices,orphan_customer_id,High,8,31946,0.025,ISSUE,Excluded - no matching customer
-10,invoices,orphan_subscription_id,High,8,31946,0.025,ISSUE,Excluded - no matching subscription
-11,subscriptions,end_date_before_start_date,High,5,3511,0.142,ISSUE,Excluded from stg_subscriptions
-12,subscriptions,orphan_customer_id,High,0,3511,0.0,PASS,Excluded (inner join to customers)
-13,subscriptions,overlapping_periods_same_customer,High,0,3511,0.0,PASS,None expected
+6,invoices,billed_after_analysis_period,High,0,31946,0.0,PASS,Excluded - outside the analysis period (check for typos in billing_month)
+7,invoices,billed_after_cancellation,High,6,31946,0.019,ISSUE,Excluded from revenue; refund/compliance risk to review
+8,invoices,duplicate_invoice_id,High,12,31946,0.038,ISSUE,De-duplicated (ROW_NUMBER) - would double-count revenue otherwise
+9,invoices,null_or_negative_amount,High,0,31946,0.0,PASS,None expected
+10,invoices,orphan_customer_id,High,8,31946,0.025,ISSUE,Excluded - no matching customer
+11,invoices,orphan_subscription_id,High,8,31946,0.025,ISSUE,Excluded - no matching subscription
+12,subscriptions,end_date_before_start_date,High,5,3511,0.142,ISSUE,Excluded from stg_subscriptions
+13,subscriptions,orphan_customer_id,High,0,3511,0.0,PASS,Excluded (inner join to customers)
+14,subscriptions,overlapping_periods_same_customer,High,0,3511,0.0,PASS,None expected

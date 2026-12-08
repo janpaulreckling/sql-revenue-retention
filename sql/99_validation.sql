@@ -40,11 +40,11 @@ WITH checks AS (
            (SELECT ABS(SUM(i.discount_amount) - SUM(m.discount_amount))
             FROM stg_invoices i JOIN stg_customer_months m
               ON m.customer_id = i.customer_id AND m.month = i.billing_month)
-    UNION ALL SELECT 'raw invoices = staged + audit exclusions (dupes + orphans + post-cancel)',
+    UNION ALL SELECT 'raw invoices = staged + audit exclusions (dupes + orphans + post-cancel + out-of-period)',
            (SELECT COUNT(*) FROM raw_invoices),
            (SELECT COUNT(*) FROM stg_invoices) +
            (SELECT SUM(issue_rows) FROM rpt_data_quality_audit
-            WHERE check_name IN ('duplicate_invoice_id', 'orphan_customer_id', 'billed_after_cancellation') AND table_name = 'invoices')
+            WHERE check_name IN ('duplicate_invoice_id', 'orphan_customer_id', 'billed_after_cancellation', 'billed_after_analysis_period') AND table_name = 'invoices')
     UNION ALL SELECT 'no zero-division / NULL KPIs in cohort matrix', 0,
            (SELECT COUNT(*) FROM rpt_cohort_retention WHERE logo_retention_pct IS NULL OR nrr_pct IS NULL)
 )

@@ -103,26 +103,54 @@ Rec 1 nets out the final failed invoice of involuntary churners (already inside 
 
 ![Churn trend by plan tier](reports/charts/churn_by_tier.png)
 
+## Interactive Dashboard
+
+Every run writes **`reports/dashboard.html`**: a single self-contained file (no server, no internet, no dependencies). Open it by double-click or `open reports/dashboard.html`.
+It shows four KPI cards (12m NRR, GRR, total leakage, projected annual recovery), the three charts, and an **assumption simulator**: sliders start at the values in `config/assumptions.json`,
+the dollar impact per lever and the baseline-vs-adjusted comparison update live in the browser.
+
+![Dashboard preview](docs/dashboard_preview.png)
+
 ## How to Run
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt   # duckdb + matplotlib
-python run_pipeline.py              # uses data/*.csv
-python run_pipeline.py --regenerate # rebuild the dataset first (deterministic, seed 42)
+pip install -r requirements.txt     # duckdb + matplotlib
+python run_pipeline.py              # bundled synthetic data (data/) -> reports/
+python run_pipeline.py --regenerate # rebuild the synthetic data first (deterministic, seed 42)
+python run_pipeline.py --data-dir path/to/my_data          # your own CSVs -> output/my_data/
+python run_pipeline.py --data-dir my_data --as-of 2025-06  # fix the analysis period explicitly
+python -m unittest discover -s tests -v                    # tests (custom-data run + schema validation)
 ```
 
-The runner executes `sql/00..04` and `99`, **fails (exit 1) if any validation check fails**
-(retention within 0-100%, GRR <= NRR, list revenue = collected + failed + gaps + discounts, raw invoices = staged + audited exclusions, ...),
-exports every `rpt_*` table to `reports/*.csv`, renders the charts to `reports/charts/`, writes `reports/executive_summary.md`, and refreshes the findings block above in this README.
+The runner validates the input CSVs first (**exit 2 with an actionable message** if a file, column, type or category value is wrong), executes `sql/00..04` and `99`,
+**fails (exit 1) if any validation check fails** (retention within 0-100%, GRR <= NRR, list revenue = collected + failed + gaps + discounts, raw invoices = staged + audited exclusions, ...),
+exports every `rpt_*` table to CSV, renders the charts, and writes `executive_summary.md` and `dashboard.html`.
+For the bundled sample data it also refreshes the findings block above in this README; custom runs never touch the README.
 Recommendation assumptions live in one file: `config/assumptions.json`.
+
+### Use your own data
+
+Put three CSVs in a folder (header row required, dates as `YYYY-MM-DD`, empty = NULL) and pass it with `--data-dir`. Results go to `output/<folder name>/` (git-ignored; override with `--out-dir`).
+**Analysis period:** by default the last month whose invoice volume is at least 50% of the median month (so a stray future invoice cannot stretch the period with empty months); override with `--as-of YYYY-MM`. Invoices after the period are excluded, counted in the data-quality audit and flagged with a warning, and a `billing_month` more than a month ahead of the latest `invoice_date` stops the run (exit 2).
+
+| File | Required columns |
+|---|---|
+| `customers.csv` | `customer_id`, `signup_date`, `country`, `acquisition_channel` |
+| `subscriptions.csv` | `subscription_id`, `customer_id`, `plan_tier`, `start_date`, `end_date`, `end_reason`, `list_price_monthly`, `discount_pct` (e.g. 25 = 25%), `discount_months`, `discount_approved` |
+| `invoices.csv` | `invoice_id`, `subscription_id`, `customer_id`, `billing_month` (first of month), `invoice_date`, `list_amount`, `discount_amount`, `amount_billed`, `payment_status`, `retry_count`, `amount_collected`, `refund_amount`, `refund_reason` |
+
+Allowed values: `end_reason` = `voluntary_cancel`, `involuntary_failed_payment`, `upgrade`, `downgrade` (empty = still active); `discount_approved` = `Y` / `N` (empty = no discount); `payment_status` = `paid` / `failed`.
+`end_date` is the first day of the first month **not** served. Notes: the 20% discount-approval cap is `params.discount_cap` in `sql/00_staging.sql`; the onboarding recommendation looks for the channel name `paid_social`.
 
 ```
 data/      customers.csv, subscriptions.csv, invoices.csv (synthetic)
 sql/       00_staging  01_data_quality_audit  02_cohort_retention  03_churn_drivers  04_revenue_leakage  99_validation
-src/       generate_data.py, build_report.py, build_charts.py
+src/       generate_data.py, validate_inputs.py, build_report.py, build_charts.py, build_dashboard.py
 config/    assumptions.json
-reports/   result CSVs + executive_summary.md
+tests/     test_pipeline.py
+reports/   result CSVs, charts/, executive_summary.md, dashboard.html
+docs/      dashboard_preview.png
 ```
 
 ### KPI definitions

@@ -8,14 +8,24 @@
 -- find billing gaps.
 -- =============================================================================
 
+-- Raw tables are loaded with explicit types so custom datasets behave like the sample data
+-- (e.g. an all-empty end_date column must still be a DATE). {{DATA_DIR}} is filled in by run_pipeline.py.
+CREATE OR REPLACE TABLE raw_customers AS SELECT * FROM read_csv('{{DATA_DIR}}/customers.csv', header = true, delim = ',',
+    types = {'customer_id': 'VARCHAR', 'signup_date': 'DATE', 'country': 'VARCHAR', 'acquisition_channel': 'VARCHAR'});
+CREATE OR REPLACE TABLE raw_subscriptions AS SELECT * FROM read_csv('{{DATA_DIR}}/subscriptions.csv', header = true, delim = ',',
+    types = {'subscription_id': 'VARCHAR', 'customer_id': 'VARCHAR', 'plan_tier': 'VARCHAR', 'start_date': 'DATE',
+             'end_date': 'DATE', 'end_reason': 'VARCHAR', 'list_price_monthly': 'DOUBLE', 'discount_pct': 'DOUBLE',
+             'discount_months': 'BIGINT', 'discount_approved': 'VARCHAR'});
+CREATE OR REPLACE TABLE raw_invoices AS SELECT * FROM read_csv('{{DATA_DIR}}/invoices.csv', header = true, delim = ',',
+    types = {'invoice_id': 'VARCHAR', 'subscription_id': 'VARCHAR', 'customer_id': 'VARCHAR', 'billing_month': 'DATE',
+             'invoice_date': 'DATE', 'list_amount': 'DOUBLE', 'discount_amount': 'DOUBLE', 'amount_billed': 'DOUBLE',
+             'payment_status': 'VARCHAR', 'retry_count': 'BIGINT', 'amount_collected': 'DOUBLE',
+             'refund_amount': 'DOUBLE', 'refund_reason': 'VARCHAR'});
+
 CREATE OR REPLACE TABLE params AS
 SELECT
-    DATE '2025-12-01' AS as_of_month,   -- last fully observed billing month
-    0.20              AS discount_cap;  -- max discount sales may grant without approval
-
-CREATE OR REPLACE TABLE raw_customers     AS SELECT * FROM read_csv('data/customers.csv',     header = true);
-CREATE OR REPLACE TABLE raw_subscriptions AS SELECT * FROM read_csv('data/subscriptions.csv', header = true);
-CREATE OR REPLACE TABLE raw_invoices      AS SELECT * FROM read_csv('data/invoices.csv',      header = true);
+    DATE '{{AS_OF}}' AS as_of_month,   -- analysis period end; resolved by run_pipeline.py (--as-of, else auto-detected)
+    0.20             AS discount_cap;  -- max discount sales may grant without approval
 
 -- Customers: drop future-dated signups and duplicate ids; keep NULL country/channel
 -- (reported in the audit, bucketed as 'unknown' where segmented).
@@ -36,10 +46,14 @@ WHERE rn = 1
   AND signup_date < as_of_month + INTERVAL 1 MONTH;
 
 -- Subscriptions: drop rows whose end_date precedes start_date and orphan customers.
+-- Endings effective after the analysis period (first non-served month beyond as_of) have not happened yet: treat those subscriptions as still active.
 CREATE OR REPLACE TABLE stg_subscriptions AS
-SELECT s.*
+SELECT s.* REPLACE (
+           CASE WHEN s.end_date >= p.as_of_month + INTERVAL 1 MONTH THEN NULL ELSE s.end_date END   AS end_date,
+           CASE WHEN s.end_date >= p.as_of_month + INTERVAL 1 MONTH THEN NULL ELSE s.end_reason END AS end_reason)
 FROM raw_subscriptions s
 JOIN stg_customers c USING (customer_id)
+CROSS JOIN params p
 WHERE s.end_date IS NULL OR s.end_date >= s.start_date;
 
 -- Contracted-MRR spine: expand each subscription into one row per active month.

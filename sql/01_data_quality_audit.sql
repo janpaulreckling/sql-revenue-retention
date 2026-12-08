@@ -35,6 +35,16 @@ zombie_invoices AS (
     FROM raw_invoices i
     JOIN raw_subscriptions s USING (subscription_id)
     WHERE s.end_date IS NOT NULL AND i.billing_month >= DATE_TRUNC('month', s.end_date)
+      AND i.billing_month <= (SELECT as_of_month FROM params)
+      AND EXISTS (SELECT 1 FROM raw_customers c WHERE c.customer_id = i.customer_id)
+),
+-- Invoices dated after the analysis period (stray future dates or an --as-of cut-off)
+future_invoices AS (
+    SELECT COUNT(DISTINCT i.invoice_id) AS n
+    FROM raw_invoices i
+    WHERE i.billing_month > (SELECT as_of_month FROM params)
+      AND EXISTS (SELECT 1 FROM raw_customers c WHERE c.customer_id = i.customer_id)
+      AND EXISTS (SELECT 1 FROM raw_subscriptions s WHERE s.subscription_id = i.subscription_id)
 ),
 checks AS (
     SELECT 'customers' AS table_name, 'null_country' AS check_name, 'Low' AS severity,
@@ -72,6 +82,9 @@ checks AS (
     UNION ALL SELECT 'invoices', 'billed_after_cancellation', 'High',
            (SELECT n FROM zombie_invoices), (SELECT COUNT(*) FROM raw_invoices),
            'Excluded from revenue; refund/compliance risk to review'
+    UNION ALL SELECT 'invoices', 'billed_after_analysis_period', 'High',
+           (SELECT n FROM future_invoices), (SELECT COUNT(*) FROM raw_invoices),
+           'Excluded - outside the analysis period (check for typos in billing_month)'
     UNION ALL SELECT 'invoices', 'amount_math_mismatch', 'Medium',
            (SELECT COUNT(*) FROM raw_invoices WHERE ROUND(list_amount - discount_amount - amount_billed, 2) <> 0),
            (SELECT COUNT(*) FROM raw_invoices), 'None expected (list - discount = billed)'

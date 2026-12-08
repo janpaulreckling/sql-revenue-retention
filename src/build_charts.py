@@ -52,9 +52,11 @@ def heatmap(con, out):
 
 
 def waterfall(con, out):
-    lst, disc, excess, fail, gap, refunds, coll = con.execute("""SELECT SUM(list_revenue), SUM(total_discounts),
+    year = con.execute("SELECT EXTRACT(year FROM as_of_month)::INT, EXTRACT(month FROM as_of_month)::INT FROM params").fetchone()
+    period = f"FY{year[0]}" + ("" if year[1] == 12 else " YTD")
+    lst, disc, excess, fail, gap, refunds, coll = con.execute(f"""SELECT SUM(list_revenue), SUM(total_discounts),
         SUM(excess_discount_loss), SUM(failed_payment_loss), SUM(billing_gap_loss), SUM(refunds), SUM(cash_collected_gross)
-        FROM rpt_leakage_monthly WHERE EXTRACT(year FROM month) = 2025""").fetchone()
+        FROM rpt_leakage_monthly WHERE EXTRACT(year FROM month) = {year[0]}""").fetchone()
     net = coll - refunds
     leak = excess + fail + gap + refunds                         # same definition as README / executive summary
     steps = [("List\nrevenue", lst, "total"), ("Contracted\ndiscounts", -(disc - excess), "neutral"),
@@ -70,14 +72,14 @@ def waterfall(con, out):
             bottom, h, col = run + v, -v, (ACCENT if kind == "loss" else "#B8C0CC")
             run = run + v
         ax.bar(i, h, bottom=bottom, color=col, width=0.55)
-        label = f"${v/1e6:.2f}M" if kind == "total" else f"-${-v/1e3:,.0f}K"
-        ax.text(i, bottom + h + lst * 0.012, label, ha="center", va="bottom", fontsize=10, fontweight="bold")
+        txt = f"\\${v/1e6:.2f}M" if kind == "total" else f"-\\${-v/1e3:,.0f}K"
+        ax.text(i, bottom + h + lst * 0.012, txt, ha="center", va="bottom", fontsize=10, fontweight="bold")
         if i < len(steps) - 1:
             ax.plot([i + 0.275, i + 1 - 0.275], [run, run], color=GRID, lw=1, zorder=0)
     ax.set_xticks(range(len(steps))); ax.set_xticklabels([s[0] for s in steps])
     ax.set_ylim(0, lst * 1.12); ax.yaxis.set_major_formatter(lambda v, _: f"${v/1e6:.1f}M")
     ax.grid(axis="y", color=GRID, lw=0.6); ax.set_axisbelow(True)
-    _title(fig, f"FY2025: ${leak/1e3:,.0f}K ({100*leak/lst:.1f}%) of list revenue leaks",
+    _title(fig, f"{period}: \\${leak/1e3:,.0f}K ({100*leak/lst:.1f}%) of list revenue leaks",
            "List revenue to net cash, USD. Orange = leakage; grey = contracted (approved or within-cap) discounts, not leakage")
     fig.savefig(out, dpi=160); plt.close(fig)
 
@@ -85,8 +87,10 @@ def waterfall(con, out):
 def churn_trend(con, out):
     rows = con.execute("""SELECT quarter, plan_tier, voluntary_rate_pct, involuntary_rate_pct
                           FROM rpt_churn_trend_by_plan ORDER BY plan_tier, quarter""").fetchall()
-    plans = ["Basic", "Pro", "Business"]
-    fig, axes = plt.subplots(1, 3, figsize=(12, 4.8), sharey=True)
+    plans = [r[0] for r in con.execute(
+        "SELECT plan_tier FROM stg_customer_months GROUP BY 1 ORDER BY AVG(list_mrr)").fetchall()]   # cheapest first
+    fig, axes = plt.subplots(1, len(plans), figsize=(4 * len(plans), 4.8), sharey=True, squeeze=False)
+    axes = axes[0]
     fig.subplots_adjust(top=0.76, left=0.06, right=0.99, bottom=0.17, wspace=0.08)
     for ax, plan in zip(axes, plans):
         d = [r for r in rows if r[1] == plan]

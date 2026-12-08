@@ -15,5 +15,5 @@ revenue reconciliation: list = collected + failed + gap + discounts (abs diff $)
 leakage by year = leakage monthly (abs diff $),0.0,0.0,PASS
 invoice math: list - discount = billed (rows off),0.0,0.0,PASS
 staged invoice discounts = spine discounts on invoiced months (abs diff $),0.0,0.0,PASS
-raw invoices = staged + audit exclusions (dupes + orphans + post-cancel),31946.0,31946.0,PASS
+raw invoices = staged + audit exclusions (dupes + orphans + post-cancel + out-of-period),31946.0,31946.0,PASS
 no zero-division / NULL KPIs in cohort matrix,0.0,0.0,PASS
