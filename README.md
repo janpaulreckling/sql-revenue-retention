@@ -5,7 +5,7 @@ Pure SQL on DuckDB, run by a small Python script - no database setup. Built for 
 
 ![Interactive dashboard preview: KPI cards, charts and the assumption simulator](docs/dashboard_preview.png)
 
-*The pipeline writes this dashboard as a single self-contained file, `reports/dashboard.html`. Open it locally; the sliders recalculate the recovery estimate live.*
+**[Open the live interactive dashboard](https://janpaulreckling.github.io/sql-revenue-retention/)** (GitHub Pages). The pipeline writes it as a single self-contained file, `reports/dashboard.html`; the sliders recalculate the recovery estimate live, and it also opens locally without a server.
 
 ## Business Problem
 

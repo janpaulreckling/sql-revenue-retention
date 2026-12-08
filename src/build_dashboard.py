@@ -142,7 +142,7 @@ def build(m: dict, charts_dir: Path, out: Path) -> None:
         figs.append(f'<figure class="card {cls}"><img alt="{esc(alt)}" src="data:image/png;base64,{b64}"></figure>')
 
     data = {"levers": [{"key": k, "label": esc(a["label"]), "value": a["value"],
-                        "base": m["base"][LEVERS[k][0]], "applies": esc(LEVERS[k][1])}
+                        "base": round(m["base"][LEVERS[k][0]], 2), "applies": esc(LEVERS[k][1])}
                        for k, a in m["cfg"].items()]}
     page = (TEMPLATE.replace("__LABEL__", esc(lab)).replace("__KPIS__", kpi_html)
             .replace("__CHARTS__", "\n".join(figs)).replace("__DATA__", json.dumps(data).replace("</", "<\\/")))
