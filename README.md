@@ -99,9 +99,9 @@ Rec 1 nets out the final failed invoice of involuntary churners (already inside 
 
 ![Cohort retention heatmap](reports/charts/cohort_retention_heatmap.png)
 
-![FY2025 revenue leakage waterfall](reports/charts/leakage_waterfall_fy2025.png)
+![FY2025 revenue leakage waterfall](reports/charts/revenue_leakage_waterfall.png)
 
-![Churn trend by plan tier](reports/charts/churn_trend_by_plan.png)
+![Churn trend by plan tier](reports/charts/churn_by_tier.png)
 
 ## How to Run
 

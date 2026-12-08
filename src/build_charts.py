@@ -108,8 +108,8 @@ def churn_trend(con, out):
 def build(con, out_dir: Path) -> list:
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
-    for fn, name in ((heatmap, "cohort_retention_heatmap.png"), (waterfall, "leakage_waterfall_fy2025.png"),
-                     (churn_trend, "churn_trend_by_plan.png")):
+    for fn, name in ((heatmap, "cohort_retention_heatmap.png"), (waterfall, "revenue_leakage_waterfall.png"),
+                     (churn_trend, "churn_by_tier.png")):
         fn(con, out_dir / name)
         paths.append(out_dir / name)
     return paths
