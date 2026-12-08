@@ -3,6 +3,10 @@
 A SQL case study on **customer retention, churn and revenue leakage** for a subscription (SaaS) business.
 Pure SQL on DuckDB, run by a small Python script - no database setup. Built for Business, Product, Growth and Operations Analyst roles.
 
+![Interactive dashboard preview: KPI cards, charts and the assumption simulator](docs/dashboard_preview.png)
+
+*The pipeline writes this dashboard as a single self-contained file, `reports/dashboard.html`. Open it locally; the sliders recalculate the recovery estimate live.*
+
 ## Business Problem
 
 A B2B SaaS company (3 plan tiers, 36 months of history, ~3,000 customers) sees growth but a weakening revenue base. Leadership asks:
@@ -109,7 +113,6 @@ Every run writes **`reports/dashboard.html`**: a single self-contained file (no 
 It shows four KPI cards (12m NRR, GRR, total leakage, projected annual recovery), the three charts, and an **assumption simulator**: sliders start at the values in `config/assumptions.json`,
 the dollar impact per lever and the baseline-vs-adjusted comparison update live in the browser.
 
-![Dashboard preview](docs/dashboard_preview.png)
 
 ## How to Run
 
